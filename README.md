@@ -57,6 +57,4 @@ The wildfire executable uses a small independently authored header and smoke-tes
 
 **Implementation:** Switches sparse/dense traversal on the device, uses an active burning-cell worklist, spatial pruning for crew targeting, shared-memory tile updates for dense fires, CUDA graph replay and sparse final-state compaction. See the [project notes](04-wildfire/README.md).
 
-## Source provenance
 
-The four assignment source files are the original user-supplied submissions, retained byte-for-byte under descriptive filenames. The build file, project notes, wildfire header/driver and small examples are separate portfolio support files. The problem statements were used to summarize the tasks in original wording. No course test suite or original harness is distributed. The CUDA programs have not been recompiled or GPU-retested as part of this repository setup.
