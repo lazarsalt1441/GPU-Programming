@@ -1,6 +1,6 @@
 # GPU Programming in CUDA
 
-Four CUDA/C++ implementations from CS6023 (GPU Programming), IIT Madras.
+Four CUDA/C++ projects from CS6023 (GPU Programming), IIT Madras, covering dense numerical kernels, irregular graph computation, and large-scale discrete simulation.
 
 | Assignment | Implementation | GPU techniques |
 | --- | --- | --- |
@@ -22,8 +22,8 @@ make ARCH=sm_70
 Each of the first three programs implements the corresponding assignment's text input/output format.
 
 ```sh
-./build/pipeline input.txt
-./build/matrix input.txt output.txt
+./build/pipeline 01-image-preprocessing/example.txt
+./build/matrix 02-matrix-computation/example.txt build/matrix-result.txt
 ./build/sssp 03-delta-stepping/example.txt build/distances.txt
 diff -u 03-delta-stepping/expected.txt build/distances.txt
 ./build/wildfire
@@ -35,20 +35,28 @@ The wildfire executable uses a small independently authored header and smoke-tes
 
 ### 1. Image preprocessing
 
-Four GPU stages perform RGB-to-luminance conversion, align-corners bilinear resize, center crop, and normalization. The intermediate arrays stay on the device between kernel launches; the final result is copied back to the host. Input: original/resize/crop heights and widths, normalization mean and standard deviation, and RGB values.
+**Problem:** Transform an RGB image into a fixed-size, normalized single-channel tensor suitable for a vision-model input.
+
+**Implementation:** Four GPU stages perform RGB-to-luminance conversion, align-corners bilinear resize, center crop, and normalization. The intermediate arrays stay on the device between kernel launches; the final result is copied back to the host. See the [project notes](01-image-preprocessing/README.md) for formats and a minimal example.
 
 ### 2. Matrix computation
 
-Computes E = A^T B + C D^T for integer matrices A (q×p), B (q×r), C (p×q), D (r×q). Uses 16×16 shared-memory tiles, boundary-aware loads, a padded transpose tile to help avoid shared-memory bank conflicts, and an elementwise addition kernel. Input starts with p, q, r followed by A, B, C and D in row-major order.
+**Problem:** Compute E = AᵀB + CDᵀ for integer matrices A (q×p), B (q×r), C (p×q), D (r×q), with dimensions up to 1024.
+
+**Implementation:** Uses 16×16 shared-memory tiles, boundary-aware loads, a padded transpose tile to reduce shared-memory bank conflicts, and an elementwise addition kernel. See the [project notes](02-matrix-computation/README.md).
 
 ### 3. Delta-stepping shortest paths
 
-Uses a compressed sparse row (CSR) graph and NEAR/FAR frontiers. Repeated light-edge relaxation closes a bucket before heavy-edge processing, with atomic distance updates and queue-state transitions. Warp-per-vertex and thread-per-vertex kernels target different frontier sizes. Far-frontier compaction and sorting select the next bucket. A small fixed-width example and expected output are included.
+**Problem:** Compute shortest-path distances from each supplied source of a directed graph with non-negative integer edge weights, supporting static and adaptive Δ-stepping. The assignment supports up to two million vertices.
+
+**Implementation:** Uses CSR and NEAR/FAR frontiers, atomic distance updates, light-edge closure and heavy-edge processing, frontier compaction, Thrust sorting, and a right-inclusive adaptive cutoff that retains ties together. See the [project notes](03-delta-stepping/README.md).
 
 ### 4. Wildfire simulation
 
-Updates an evolving grid of fuel and fire state with wind, terrain and firefighting crews. The optimized implementation switches sparse/dense traversal on the device, uses an active burning-cell worklist, spatial pruning for crew targeting, shared-memory tile updates for dense fires, CUDA graph replay and sparse final-state compaction.
+**Problem:** Simulate wildfire spread on a terrain grid of up to 8192×8192 cells, with wind, elevation-dependent ignition, finite fuel, and firefighting crews that move, extinguish fires and refill water at stations.
+
+**Implementation:** Switches sparse/dense traversal on the device, uses an active burning-cell worklist, spatial pruning for crew targeting, shared-memory tile updates for dense fires, CUDA graph replay and sparse final-state compaction. See the [project notes](04-wildfire/README.md).
 
 ## Source provenance
 
-The four assignment source files are the original user-supplied submissions, retained byte-for-byte under descriptive filenames. The build file, wildfire header/driver and small graph sample are separate portfolio support files. No course test suite or original harness is distributed. The CUDA programs have not been recompiled or GPU-retested as part of this repository setup.
+The four assignment source files are the original user-supplied submissions, retained byte-for-byte under descriptive filenames. The build file, project notes, wildfire header/driver and small examples are separate portfolio support files. The problem statements were used to summarize the tasks in original wording. No course test suite or original harness is distributed. The CUDA programs have not been recompiled or GPU-retested as part of this repository setup.
